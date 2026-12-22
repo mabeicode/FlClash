@@ -14,9 +14,12 @@ val localProperties = Properties().apply {
 }
 
 val releaseStoreFile = file("keystore.jks")
-val releaseStorePassword = localProperties.getProperty("storePassword")
-val releaseKeyAlias = localProperties.getProperty("keyAlias")
-val releaseKeyPassword = localProperties.getProperty("keyPassword")
+val releaseStorePassword =
+    System.getenv("MCLASH_STORE_PASSWORD") ?: localProperties.getProperty("storePassword")
+val releaseKeyAlias =
+    System.getenv("MCLASH_KEY_ALIAS") ?: localProperties.getProperty("keyAlias")
+val releaseKeyPassword =
+    System.getenv("MCLASH_KEY_PASSWORD") ?: localProperties.getProperty("keyPassword")
 val hasReleaseSigning = releaseStoreFile.exists() &&
     releaseStorePassword != null &&
     releaseKeyAlias != null &&
@@ -109,3 +112,4 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }
+
