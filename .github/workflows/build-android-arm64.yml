@@ -73,17 +73,24 @@ jobs:
       - name: Setup Android signing
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE }}
-          SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          SIGNING_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          MCLASH_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          MCLASH_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          MCLASH_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+          pwd
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/keystore.jks
           chmod 600 android/app/keystore.jks
+          ls -l android/app/keystore.jks
+          echo "keystore bytes: $(wc -c < android/app/keystore.jks)"
+          keytool -list -keystore android/app/keystore.jks -storepass "$MCLASH_STORE_PASSWORD" -alias "$MCLASH_KEY_ALIAS"
           {
-            printf 'keyAlias=%s\n' "$SIGNING_KEY_ALIAS"
-            printf 'storePassword=%s\n' "$SIGNING_STORE_PASSWORD"
-            printf 'keyPassword=%s\n' "$SIGNING_KEY_PASSWORD"
+            printf '\nkeyAlias=%s\n' "$MCLASH_KEY_ALIAS"
+            printf 'storePassword=%s\n' "$MCLASH_STORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$MCLASH_KEY_PASSWORD"
           } >> android/local.properties
+          echo "----- local.properties -----"
+          cat android/local.properties
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -91,6 +98,9 @@ jobs:
       - name: Build APK (arm64)
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+          MCLASH_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          MCLASH_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          MCLASH_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: dart tool/package.dart android --arch arm64 -v
 
       - name: Upload artifact
