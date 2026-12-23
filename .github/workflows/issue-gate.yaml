@@ -1,12 +1,7 @@
 name: issue-gate
 
 on:
-  issues:
-    types: [opened, edited]
-  schedule:
-    - cron: "41 1 * * *"
   workflow_dispatch:
-
 permissions:
   contents: read
   issues: write
