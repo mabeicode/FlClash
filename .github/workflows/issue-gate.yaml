@@ -2,6 +2,7 @@ name: issue-gate
 
 on:
   workflow_dispatch:
+
 permissions:
   contents: read
   issues: write
